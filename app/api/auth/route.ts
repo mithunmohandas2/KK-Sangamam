@@ -13,11 +13,10 @@ export async function POST(req: Request) {
   if (typeof username !== 'string' || typeof password !== 'string' || password.length > 256) {
     return NextResponse.json({}, { status: 400 });
   }
-  const database = await db();
-  if (await passwordAttemptsExceeded(database, username)) {
+  if (passwordAttemptsExceeded(username)) {
     return NextResponse.json({ error: 'Try again later' }, { status: 429 });
   }
-  const user = await database.collection<StoredUser>('users').findOne({ username, active: true });
+  const user = await (await db()).collection<StoredUser>('users').findOne({ username, active: true });
   if (!user || !await bcrypt.compare(password, user.passwordHash)) {
     return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
   }

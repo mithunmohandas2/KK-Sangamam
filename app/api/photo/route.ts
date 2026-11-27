@@ -1,6 +1,6 @@
 import { session, sameOrigin } from '../../../lib/server';
-import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
 import { NextResponse } from 'next/server';
+import { PhotoConfigurationError, uploadPhoto } from '../../../lib/cloudinary-photo';
 
 export async function POST(req: Request) {
   const user = await session();
@@ -13,29 +13,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid image' }, { status: 400 });
   }
 
-  const {
-    CLOUDINARY_CLOUD_NAME: cloud_name,
-    CLOUDINARY_API_KEY: api_key,
-    CLOUDINARY_API_SECRET: api_secret,
-  } = process.env;
-  if (!cloud_name || !api_key || !api_secret) {
-    return NextResponse.json({ error: 'Photo uploads are not configured' }, { status: 503 });
+  try {
+    const url = await uploadPhoto(Buffer.from(await file.arrayBuffer()));
+    return NextResponse.json({ url });
+  } catch (error) {
+    if (error instanceof PhotoConfigurationError) {
+      return NextResponse.json({ error: error.message }, { status: 503 });
+    }
+    throw error;
   }
-  cloudinary.config({ cloud_name, api_key, api_secret });
-
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
-    cloudinary.uploader.upload_stream(
-      {
-        asset_folder: 'KKSangamam',
-        resource_type: 'image',
-        allowed_formats: ['jpg', 'png', 'webp'],
-      },
-      (error, upload) => {
-        if (upload) resolve(upload);
-        else reject(error ?? new Error('Cloudinary returned no upload result'));
-      },
-    ).end(buffer);
-  });
-  return NextResponse.json({ url: result.secure_url });
 }

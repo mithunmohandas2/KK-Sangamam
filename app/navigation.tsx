@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarDays, Download, GalleryHorizontal, HeartHandshake, Languages, LayoutDashboard,
+import { CalendarDays, ClipboardList, Download, GalleryHorizontal, HeartHandshake, Languages, LayoutDashboard,
   ListOrdered, LogIn, LogOut, Menu, MessageCircle, Moon, RefreshCw, Share2, Sun, Trophy, UserRound,
   UserRoundCog, UsersRound, X, type LucideIcon } from "lucide-react";
 import { useId, useState } from "react";
+import Link from "next/link";
 import { siteName } from "../lib/brand";
 import type { DataRecord } from "../lib/types";
 import Dialog from "./dialog";
@@ -13,6 +14,7 @@ const icons: Record<string, LucideIcon> = {
   Programs: ListOrdered,
   Participants: UsersRound,
   Achievers: Trophy,
+  "Achiever Reports": ClipboardList,
   Executives: HeartHandshake,
   Gallery: GalleryHorizontal,
   Events: CalendarDays,
@@ -42,15 +44,19 @@ export function WorkspaceSections({ sections, current, label, onSelect }: Sectio
   );
 }
 
-export function ReaderActions({ onSchedule, onFeedback, onShare }: {
+export function ReaderActions({ onSchedule, onFeedback, onShare, eventId }: {
   onSchedule?: () => void;
   onFeedback: () => void;
   onShare: () => void;
+  eventId: string;
 }) {
   return (
     <footer className="reader-actions" aria-label="Event actions">
       {onSchedule && <button type="button" onClick={onSchedule}><ListOrdered size={18} aria-hidden="true" /> Schedule</button>}
       <button type="button" onClick={onFeedback}><MessageCircle size={18} aria-hidden="true" /> Feedback</button>
+      <Link className="report-link" href={eventId === "2026" ? "/achievers" : `/achievers?event=${encodeURIComponent(eventId)}`}>
+        <Trophy size={18} aria-hidden="true" /> Report an Achiever
+      </Link>
       <button type="button" onClick={onShare}><Share2 size={18} aria-hidden="true" /> Share</button>
     </footer>
   );

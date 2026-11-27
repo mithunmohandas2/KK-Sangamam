@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 import type { SessionUser } from "../lib/types";
+import PersonAvatar from "./person-avatar";
 
 export default function Account({ user }: { user: SessionUser }) {
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,7 @@ export default function Account({ user }: { user: SessionUser }) {
     <>
       <div className="heading"><h1>Account</h1></div>
       <section className="account-profile">
-        <span className="account-avatar" aria-hidden="true">{user.username.slice(0, 1).toUpperCase()}</span>
+        <PersonAvatar name={user.username} />
         <div><h2>{user.username}</h2><p>{user.role}</p></div>
       </section>
       <section className="account-password">

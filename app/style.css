@@ -272,6 +272,44 @@ html[data-dark="true"] .cover-ornaments { opacity: 0.65; }
 }
 .reader-actions button { border-color: transparent; }
 .reader-actions svg { color: var(--accent); }
+.report-link, .report-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.65rem;
+  padding: 0.52rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.report-link { border-color: transparent; }
+.report-link:hover, .report-home:hover { background: var(--soft); }
+.report-brand { display: flex; align-items: center; gap: 0.5rem; color: var(--text); text-decoration: none; }
+.report-form-panel {
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.report-form-panel h1 { margin-bottom: 1rem; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+.report-grid, .report-column { display: grid; gap: 0.9rem; min-width: 0; }
+.report-actions { justify-content: flex-end; }
+.report-error { color: var(--accent); }
+.report-confirmation { display: grid; gap: 1rem; justify-items: start; }
+.report-details { white-space: pre-wrap; }
+
+@media (min-width: 700px) {
+  .report-form-panel { width: min(100%, 54rem); }
+  .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 3vw, 2rem); }
+  .report-achievement { grid-template-rows: auto 1fr; }
+  .report-achievement > label { grid-template-rows: auto 1fr; }
+}
 
 .login, .dashboard-progress, .account-profile, .account-password, .list-panel {
   border: 1px solid var(--line);
@@ -387,7 +425,6 @@ html[data-dark="true"] .metric-tile[data-metric="achievers"] {
 .dashboard-progress progress::-webkit-progress-value { background: var(--green); border-radius: 2rem; }
 .dashboard-progress progress::-moz-progress-bar { background: var(--green); border-radius: 2rem; }
 .account-profile { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.account-avatar { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--soft); font: 1.4rem var(--serif); }
 .account-password form { max-width: 32rem; }
 
 .excel-import-dialog { width: min(34rem, 100%); }
@@ -408,7 +445,32 @@ html[data-dark="true"] .metric-tile[data-metric="achievers"] {
 .excel-columns dd { margin: 0; }
 .excel-import-dialog .form-actions { justify-content: flex-end; }
 .excel-import-dialog .excel-import-error { color: var(--accent); }
-.record-search { width: min(100%, 28rem); margin-bottom: 0.9rem; }
+.workspace.directory-workspace {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.directory-toolbar {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 24rem) auto;
+  align-items: center;
+  gap: clamp(0.4rem, 1.5vw, 0.85rem);
+  padding-bottom: 1rem;
+}
+.directory-toolbar h1 { overflow-wrap: anywhere; }
+.directory-toolbar[data-reordering="true"] { grid-template-columns: minmax(0, 1fr) auto; }
+.directory-tools { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.record-search { width: 100%; min-width: 0; }
+.directory-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-block: 0.15rem 1.25rem;
+}
+.directory-list:focus-visible { outline-offset: -2px; }
 .cards { display: grid; gap: 0.6rem; }
 .workspace article {
   display: flex;
@@ -420,8 +482,23 @@ html[data-dark="true"] .metric-tile[data-metric="achievers"] {
   background: var(--surface);
   padding: 0.85rem;
 }
-.workspace > article { margin-bottom: 0.6rem; }
 .workspace article p { font-size: 0.86rem; color: var(--muted); }
+.person-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--soft);
+  font: 700 1.2rem/1 var(--serif);
+}
+.person-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.record-delete { color: var(--accent); }
 .grow { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .handle { touch-action: none; cursor: grab; padding-inline: 0.4rem; }
 .handle:active { cursor: grabbing; }
@@ -497,7 +574,16 @@ dialog::backdrop, .overlay { background: #18231cc0; }
   .dashboard-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+@media (max-width: 680px) {
+  .directory-toolbar { grid-template-columns: minmax(0, auto) minmax(4rem, 1fr) auto; }
+  .directory-toolbar h1 { font-size: clamp(1.1rem, 4.6vw, 1.9rem); letter-spacing: -0.02em; }
+  .directory-toolbar button, .record-search { padding-inline: 0.48rem; }
+  .directory-tool { width: 2.5rem; }
+  .directory-tool span { display: none; }
+}
+
 @media (max-width: 560px) {
+  .reader-actions > * { flex-direction: column; gap: 0.2rem; padding: 0.3rem 0.4rem; font-size: 0.76rem; text-align: center; }
   :root { --header-height: 4rem; }
   .brand-mark { width: 1.9rem; height: 1.9rem; }
   .tools { gap: 0.3rem; }
@@ -506,6 +592,9 @@ dialog::backdrop, .overlay { background: #18231cc0; }
   .header-action span { display: none; }
   .workspace article { flex-wrap: wrap; gap: 0.45rem; }
   .workspace article .grow { flex-basis: 7rem; }
+  .directory-list article .grow { flex-basis: 5rem; }
+  .directory-list .icon-button { width: 2.4rem; }
+  .directory-list .person-avatar { width: 2.55rem; height: 2.55rem; }
   .photo-field-row { flex-wrap: wrap; }
 }
 
@@ -515,4 +604,38 @@ dialog::backdrop, .overlay { background: #18231cc0; }
   .brand { font-size: 1rem; }
   .brand-mark { width: 1.45rem; height: 1.45rem; }
   .brand small { font-size: 0.75rem; }
+}
+
+
+/* =========================================================
+    Custom Scrollbar
+   ========================================================= */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f7f4ff;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #0a0c12;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

@@ -89,9 +89,11 @@ export async function POST(req: Request) {
     await collection.deleteOne(filter);
   } else if (action === 'complete' && kind === 'programs') {
     await collection.updateOne(filter, { $set: { completed: input.completed === true } });
-  } else if (action === 'reorder' && kind === 'programs') {
+  } else if (action === 'reorder' && (kind === 'programs' || kind === 'executives')) {
     const ids: unknown = input.ids;
-    if (!Array.isArray(ids) || ids.length > 1000 || !ids.every(isId)) return fail('Invalid order');
+    if (!Array.isArray(ids) || !ids.length || ids.length > 1000 || !ids.every(isId) || new Set(ids).size !== ids.length) {
+      return fail('Invalid order');
+    }
     await collection.bulkWrite(ids.map((_id, order) => ({
       updateOne: { filter: { _id, event }, update: { $set: { order } } },
     })));

@@ -1,4 +1,4 @@
-import { MongoClient, type Db, type ObjectId } from 'mongodb';
+import { MongoClient, type ObjectId } from 'mongodb';
 import { jwtVerify, SignJWT } from 'jose';
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
@@ -59,14 +59,21 @@ export async function setSession(response: NextResponse, user: SessionUser & { s
   });
 }
 
-export async function passwordAttemptsExceeded(database: Db, account: string) {
+const runtime = globalThis as typeof globalThis & {
+  sangamamPasswordAttempts?: { bucket: number; counts: Map<string, number> };
+};
+
+export function passwordAttemptsExceeded(account: string) {
   const bucket = Math.floor(Date.now() / 900000);
-  const attempt = await database.collection<{ _id: string; count: number }>('loginAttempts').findOneAndUpdate(
-    { _id: account.toLowerCase() + ':' + bucket },
-    { $inc: { count: 1 } },
-    { upsert: true, returnDocument: 'after' },
-  );
-  return (attempt?.count ?? 0) > 10;
+  if (runtime.sangamamPasswordAttempts?.bucket !== bucket) {
+    runtime.sangamamPasswordAttempts = { bucket, counts: new Map() };
+  }
+  const { counts } = runtime.sangamamPasswordAttempts;
+  const key = account.slice(0, 512).toLowerCase();
+  const count = counts.get(key) ?? 0;
+  if (count >= 10 || (count === 0 && counts.size >= 10_000)) return true;
+  counts.set(key, count + 1);
+  return false;
 }
 
 export function sameOrigin(req: Request) {

@@ -15,11 +15,10 @@ export async function PATCH(request: Request) {
   }
   if (current === password) return NextResponse.json({ error: "Choose a different password." }, { status: 400 });
 
-  const database = await db();
-  if (await passwordAttemptsExceeded(database, account.username)) {
+  if (passwordAttemptsExceeded(account.username)) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   }
-  const users = database.collection<StoredUser>("users");
+  const users = (await db()).collection<StoredUser>("users");
   const user = await users.findOne({ username: account.username, active: true });
   if (!user || !await bcrypt.compare(current, user.passwordHash)) {
     return NextResponse.json({ error: "The current password is incorrect." }, { status: 403 });
