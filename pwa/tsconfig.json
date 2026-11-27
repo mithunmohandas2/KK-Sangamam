@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["ES2017", "WebWorker"],
+    "types": [],
+    "strict": true,
+    "noEmitOnError": true,
+    "module": "none",
+    "outDir": "../public"
+  },
+  "files": ["sw.ts"]
+}

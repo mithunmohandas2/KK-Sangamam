@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Offline | കരിയാത്തൻ കാവിൽ</title>
+    <script>
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('dark'); } catch { }
+      document.documentElement.dataset.dark = savedTheme ?? String(matchMedia('(prefers-color-scheme: dark)').matches);
+    </script>
+    <style>
+      @font-face {
+        font-family: Gayathri;
+        src: url("/fonts/gayathri-malayalam-700.woff2") format("woff2");
+        font-weight: 700;
+        font-display: swap;
+      }
+      h1 span[lang="ml"] { font-family: Gayathri, system-ui, sans-serif; }
+      :root {
+        color-scheme: light;
+        --background: #f8f1e3;
+        --surface: #fff9ed;
+        --text: #293327;
+        --muted: #58604e;
+        --green: #285f49;
+        --border: #e2d4b3;
+      }
+      :root[data-dark="true"] {
+        color-scheme: dark;
+        --background: #1c2b23;
+        --surface: #26372c;
+        --text: #fff2d9;
+        --muted: #cbccb0;
+        --green: #376f54;
+        --border: #515c45;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font: 16px system-ui, sans-serif;
+      }
+      main {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        padding: 24px;
+      }
+      section {
+        width: min(100%, 480px);
+        padding: clamp(20px, 6vw, 40px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--surface);
+      }
+      h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); }
+      p { margin: 12px 0 24px; color: var(--muted); line-height: 1.5; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      button, a {
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text);
+        font: inherit;
+        text-decoration: none;
+      }
+      button { border-color: var(--green); background: var(--green); color: white; cursor: pointer; }
+      a:hover { text-decoration: underline; }
+      :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section aria-labelledby="offline-title">
+        <h1 id="offline-title">Can’t reach <span lang="ml">കരിയാത്തൻ കാവിൽ</span></h1>
+        <p>Check your internet connection or try again in a moment.</p>
+        <div class="actions">
+          <button type="button" id="retry">Try again</button>
+          <a href="/?offline=1">Open cached app</a>
+        </div>
+      </section>
+    </main>
+    <script>
+      document.getElementById('retry').addEventListener('click', () => {
+        if (window.location.pathname === '/offline.html') {
+          window.location.replace('/');
+        } else {
+          window.location.reload();
+        }
+      });
+    </script>
+  </body>
+</html>
